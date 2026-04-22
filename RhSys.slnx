@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="RhFrontend/RhFrontend.csproj" />
+  <Project Path="RhSys.API/RhSys.API.csproj" />
+  <Project Path="RhSys.Application/RhSys.Application.csproj" />
+  <Project Path="RhSys.Domain/RhSys.Domain.csproj" />
+  <Project Path="RhSys.Infrastructure/RhSys.Infrastructure.csproj" />
+</Solution>

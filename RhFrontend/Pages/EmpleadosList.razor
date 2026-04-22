@@ -1,0 +1,130 @@
+@page "/empleados"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4" Class="mb-4">Directorio de Empleados</MudText>
+
+<MudPaper Class="pa-4">
+    <div class="d-flex justify-space-between align-center mb-4">
+        <MudTextField @bind-Value="searchString" Placeholder="Buscar empleado..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0" Immediate="true"></MudTextField>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Navigation.NavigateTo("/empleados/crear"))">Nuevo Empleado</MudButton>
+    </div>
+
+    <MudTable Items="@empleados" Dense="true" Hover="true" Loading="@isLoading" Filter="new Func<EmpleadoResponseDto,bool>(FilterFunc)">
+        <HeaderContent>
+            <MudTh>Nombre</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Salario</MudTh>
+            <MudTh>Ingreso</MudTh>
+            <MudTh>Estado</MudTh>
+            <MudTh>Tipo</MudTh>
+            <MudTh>Acciones</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Nombre">@context.Nombre @context.Apellido</MudTd>
+            <MudTd DataLabel="Email">@context.Email</MudTd>
+            <MudTd DataLabel="Salario">@context.Salario.ToString("C")</MudTd>
+            <MudTd DataLabel="Ingreso">@context.FechaIngreso.ToShortDateString()</MudTd>
+            <MudTd DataLabel="Estado">
+                <MudChip Size="Size.Small" Color="@GetEstadoColor(context.EstadoContrato)" T="string">@context.EstadoContrato</MudChip>
+            </MudTd>
+            <MudTd DataLabel="Tipo">@context.TipoContrato</MudTd>
+            <MudTd DataLabel="Acciones">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteEmpleado(context))" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager RowsPerPageString="Filas por página:" InfoFormat="{first_item}-{last_item} de {all_items}" />
+        </PagerContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<EmpleadoResponseDto> empleados = new();
+    private bool isLoading = true;
+    private string searchString = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEmpleados();
+    }
+
+    private async Task LoadEmpleados()
+    {
+        isLoading = true;
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<EmpleadoResponseDto>>("api/empleados");
+            if (result != null)
+            {
+                empleados = result;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Error al cargar los empleados. Verifica que el servidor esté en ejecución.", Severity.Error);
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private bool FilterFunc(EmpleadoResponseDto emp)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (emp.Nombre.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (emp.Apellido.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (emp.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    }
+
+    private async Task DeleteEmpleado(EmpleadoResponseDto empleado)
+    {
+        bool? result = await DialogService.ShowMessageBoxAsync(
+            "Confirmar eliminación",
+            $"¿Estás seguro que deseas dar de baja a {empleado.Nombre} {empleado.Apellido}?",
+            yesText: "Sí, eliminar", cancelText: "Cancelar");
+
+        if (result == true)
+        {
+            try
+            {
+                var response = await Http.DeleteAsync($"api/empleados/{empleado.Id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    Snackbar.Add("Empleado eliminado correctamente.", Severity.Success);
+                    empleados.Remove(empleado);
+                }
+                else
+                {
+                    Snackbar.Add("Error al eliminar el empleado.", Severity.Error);
+                }
+            }
+            catch (Exception)
+            {
+                Snackbar.Add("Error de conexión al intentar eliminar.", Severity.Error);
+            }
+        }
+    }
+
+    private Color GetEstadoColor(string estado)
+    {
+        return estado switch
+        {
+            "Activo" => Color.Success,
+            "Suspendido" => Color.Warning,
+            "Finalizado" => Color.Error,
+            _ => Color.Default
+        };
+    }
+}

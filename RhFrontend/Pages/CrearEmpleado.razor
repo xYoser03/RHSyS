@@ -1,0 +1,120 @@
+@page "/empleados/crear"
+@using RhSys.Application.DTOs
+@attribute [Authorize]
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4" Class="mb-4">Registrar Nuevo Empleado</MudText>
+
+<MudPaper Class="pa-6" MaxWidth="800px">
+    <MudForm @ref="form" @bind-IsValid="@success">
+        <MudGrid>
+            <!-- Nombres y Apellidos -->
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="model.Nombre" T="string" Label="Nombre" Variant="Variant.Outlined" 
+                              Required="true" RequiredError="El nombre es obligatorio" />
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="model.Apellido" T="string" Label="Apellido" Variant="Variant.Outlined" 
+                              Required="true" RequiredError="El apellido es obligatorio" />
+            </MudItem>
+
+            <!-- Correo y Contraseña -->
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="model.Email" T="string" Label="Correo Electrónico" Variant="Variant.Outlined" 
+                              InputType="InputType.Email" Required="true" RequiredError="El correo es obligatorio" />
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="model.Password" T="string" Label="Contraseña Temporal" Variant="Variant.Outlined" 
+                              InputType="InputType.Password" Required="true" RequiredError="La contraseña es obligatoria" />
+            </MudItem>
+
+            <!-- Salario y Fecha de Ingreso -->
+            <MudItem xs="12" sm="6">
+                <MudNumericField @bind-Value="model.Salario" T="decimal" Label="Salario" Variant="Variant.Outlined" 
+                                 Min="1" Required="true" RequiredError="El salario debe ser mayor a 0" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.AttachMoney" />
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudDatePicker @bind-Date="fechaIngreso" Label="Fecha de Ingreso" Variant="Variant.Outlined" 
+                               Required="true" RequiredError="La fecha de ingreso es obligatoria" Editable="true" />
+            </MudItem>
+
+            <!-- Tipo de Contrato -->
+            <MudItem xs="12">
+                <MudSelect @bind-Value="model.TipoContrato" T="int" Label="Tipo de Contrato" Variant="Variant.Outlined" Required="true">
+                    <MudSelectItem Value="1">Permanente</MudSelectItem>
+                    <MudSelectItem Value="2">Por Hora</MudSelectItem>
+                    <MudSelectItem Value="3">Temporada</MudSelectItem>
+                    <MudSelectItem Value="4">Determinada</MudSelectItem>
+                    <MudSelectItem Value="5">Por Servicios</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+
+        <div class="d-flex align-center justify-space-between mt-6">
+            <MudButton Variant="Variant.Text" Color="Color.Default" OnClick="@(() => Navigation.NavigateTo("/empleados"))">
+                Cancelar
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@_processing" OnClick="GuardarEmpleado">
+                @if (_processing)
+                {
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                    <MudText Class="ms-2">Guardando...</MudText>
+                }
+                else
+                {
+                    <MudText>Guardar Empleado</MudText>
+                }
+            </MudButton>
+        </div>
+    </MudForm>
+</MudPaper>
+
+@code {
+    private CrearEmpleadoDto model = new();
+    private DateTime? fechaIngreso = DateTime.Today; // Por defecto hoy
+    private bool success;
+    private bool _processing = false;
+    private MudForm form = default!;
+
+    protected override void OnInitialized()
+    {
+        // Valor por defecto en el select
+        model.TipoContrato = 1;
+    }
+
+    private async Task GuardarEmpleado()
+    {
+        await form.ValidateAsync();
+        if (!form.IsValid || !fechaIngreso.HasValue) return;
+
+        _processing = true;
+
+        try
+        {
+            // Asignar el nullable al DTO antes de mandar
+            model.FechaIngreso = fechaIngreso.Value;
+
+            var response = await Http.PostAsJsonAsync("api/empleados", model);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Snackbar.Add("Empleado registrado exitosamente.", Severity.Success);
+                Navigation.NavigateTo("/empleados");
+            }
+            else
+            {
+                Snackbar.Add("Ocurrió un error al registrar el empleado. Revisa los datos.", Severity.Error);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error de conexión con el servidor.", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+}

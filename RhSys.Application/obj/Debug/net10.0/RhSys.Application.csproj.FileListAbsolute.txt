@@ -1,0 +1,15 @@
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.csproj.AssemblyReference.cache
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.AssemblyInfoInputs.cache
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.AssemblyInfo.cs
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.csproj.CoreCompileInputs.cache
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\bin\Debug\net10.0\RhSys.Application.deps.json
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\bin\Debug\net10.0\RhSys.Application.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\bin\Debug\net10.0\RhSys.Application.pdb
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\bin\Debug\net10.0\RhSys.Domain.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\bin\Debug\net10.0\RhSys.Domain.pdb
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Ap.552BF9A8.Up2Date
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\refint\RhSys.Application.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\RhSys.Application.pdb
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Application\obj\Debug\net10.0\ref\RhSys.Application.dll

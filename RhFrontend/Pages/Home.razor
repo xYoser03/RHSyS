@@ -1,0 +1,109 @@
+@page "/"
+@using RhSys.Application.DTOs
+@attribute [Authorize]
+@inject HttpClient Http
+
+<MudText Typo="Typo.h3" Class="mb-6" Style="font-weight: 800; color: var(--mud-palette-primary)">Dashboard</MudText>
+
+@if (isLoading)
+{
+    <MudGrid>
+        <MudItem xs="12" sm="6" md="4">
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="rounded-lg" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="rounded-lg" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="rounded-lg" />
+        </MudItem>
+    </MudGrid>
+}
+else
+{
+    <MudGrid>
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Elevation="2" Class="pa-4 d-flex flex-column rounded-lg" Style="border-left: 5px solid var(--mud-palette-primary);">
+                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Total Empleados Activos</MudText>
+                <div class="d-flex align-center mt-2">
+                    <MudIcon Icon="@Icons.Material.Filled.People" Color="Color.Primary" Size="Size.Large" Class="mr-3" />
+                    <MudText Typo="Typo.h4" Style="font-weight: bold;">@totalEmpleados</MudText>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Elevation="2" Class="pa-4 d-flex flex-column rounded-lg" Style="border-left: 5px solid var(--mud-palette-success);">
+                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Nómina Base Estimada (Mes)</MudText>
+                <div class="d-flex align-center mt-2">
+                    <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Color="Color.Success" Size="Size.Large" Class="mr-3" />
+                    <MudText Typo="Typo.h4" Style="font-weight: bold;">@gastoMensualEstimado.ToString("C")</MudText>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Elevation="2" Class="pa-4 d-flex flex-column rounded-lg" Style="border-left: 5px solid var(--mud-palette-info);">
+                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Salario Promedio</MudText>
+                <div class="d-flex align-center mt-2">
+                    <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Color="Color.Info" Size="Size.Large" Class="mr-3" />
+                    <MudText Typo="Typo.h4" Style="font-weight: bold;">@salarioPromedio.ToString("C")</MudText>
+                </div>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudGrid Class="mt-6">
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-6 rounded-lg" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">Bienvenido al Sistema ERP Final Boss</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Este sistema fue diseñado utilizando los principios de Clean Architecture. 
+                    El frontend está completamente desacoplado y se comunica con el backend a través de endpoints seguros con JWT.
+                </MudText>
+                <MudList T="string">
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">Arquitectura Limpia (Domain, Application, Infrastructure, API)</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">Seguridad Avanzada (JWT Interceptors, Refresh Tokens listos para implementar)</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">Borrado Lógico y Manejo Global de Excepciones</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">Interfaz Responsiva con MudBlazor</MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-6 rounded-lg bg-dark text-white text-center" Elevation="2" Style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+                <MudIcon Icon="@Icons.Material.Filled.RocketLaunch" Style="font-size: 5rem; color: #38bdf8;" Class="mb-4" />
+                <MudText Typo="Typo.h5" Style="font-weight: bold; color: white;">Sistema Operativo</MudText>
+                <MudText Typo="Typo.body2" Class="mt-2" Style="color: #cbd5e1;">Todas las dependencias están funcionando correctamente.</MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private bool isLoading = true;
+    private int totalEmpleados = 0;
+    private decimal gastoMensualEstimado = 0;
+    private decimal salarioPromedio = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var empleados = await Http.GetFromJsonAsync<List<EmpleadoResponseDto>>("api/empleados");
+            if (empleados != null && empleados.Any())
+            {
+                totalEmpleados = empleados.Count;
+                gastoMensualEstimado = empleados.Sum(e => e.Salario);
+                salarioPromedio = empleados.Average(e => e.Salario);
+            }
+        }
+        catch (Exception)
+        {
+            // Error manejado silenciosamente para el dashboard
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

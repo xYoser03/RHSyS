@@ -1,0 +1,141 @@
+@page "/nomina/generar"
+@using RhSys.Application.DTOs
+@attribute [Authorize]
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4" Class="mb-4">Generar Nómina</MudText>
+
+<MudPaper Class="pa-6" MaxWidth="800px">
+    <MudForm @ref="form" @bind-IsValid="@success">
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.body1" Class="mb-2">Selecciona el Empleado</MudText>
+                @if (isLoadingEmpleados)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+                }
+                else
+                {
+                    <MudSelect @bind-Value="dto.EmpleadoId" T="Guid" Label="Empleado" Variant="Variant.Outlined" Required="true" RequiredError="Debes seleccionar un empleado">
+                        @foreach (var emp in empleados)
+                        {
+                            <MudSelectItem Value="@emp.Id">@emp.Nombre @emp.Apellido (@emp.Email)</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudTextField @bind-Value="dto.Periodo" T="string" Label="Periodo (ej. 2026-04)" Variant="Variant.Outlined" Required="true" RequiredError="El periodo es obligatorio" />
+            </MudItem>
+        </MudGrid>
+
+        <div class="d-flex align-center justify-end mt-6">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_processing || isLoadingEmpleados)" OnClick="Generar">
+                @if (_processing)
+                {
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                    <MudText Class="ms-2">Procesando...</MudText>
+                }
+                else
+                {
+                    <MudText>Generar y Calcular</MudText>
+                }
+            </MudButton>
+        </div>
+    </MudForm>
+</MudPaper>
+
+@if (nominaGenerada != null)
+{
+    <MudPaper Class="pa-6 mt-6 border-solid border-2 mud-border-success" MaxWidth="800px" Elevation="0">
+        <MudText Typo="Typo.h6" Color="Color.Success" Class="mb-4">¡Nómina Generada con Éxito!</MudText>
+        <MudGrid>
+            <MudItem xs="6">
+                <MudText Typo="Typo.subtitle2">Periodo:</MudText>
+                <MudText Typo="Typo.body1">@nominaGenerada.Periodo</MudText>
+            </MudItem>
+            <MudItem xs="6">
+                <MudText Typo="Typo.subtitle2">Fecha de Generación:</MudText>
+                <MudText Typo="Typo.body1">@nominaGenerada.FechaGeneracion.ToLocalTime().ToString("g")</MudText>
+            </MudItem>
+            
+            <MudItem xs="4">
+                <MudText Typo="Typo.subtitle2">Salario Bruto:</MudText>
+                <MudText Typo="Typo.h6">@nominaGenerada.SalarioBruto.ToString("C")</MudText>
+            </MudItem>
+            <MudItem xs="4">
+                <MudText Typo="Typo.subtitle2">Deducciones:</MudText>
+                <MudText Typo="Typo.h6" Color="Color.Error">-@nominaGenerada.Deducciones.ToString("C")</MudText>
+            </MudItem>
+            <MudItem xs="4">
+                <MudText Typo="Typo.subtitle2">Salario Neto:</MudText>
+                <MudText Typo="Typo.h5" Color="Color.Success">@nominaGenerada.SalarioNeto.ToString("C")</MudText>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+}
+
+@code {
+    private GenerarNominaDto dto = new() { Periodo = DateTime.Now.ToString("yyyy-MM") };
+    private List<EmpleadoResponseDto> empleados = new();
+    private NominaResponseDto? nominaGenerada;
+
+    private bool isLoadingEmpleados = true;
+    private bool success;
+    private bool _processing = false;
+    private MudForm form = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<EmpleadoResponseDto>>("api/empleados");
+            if (result != null)
+            {
+                empleados = result;
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error al cargar la lista de empleados.", Severity.Error);
+        }
+        finally
+        {
+            isLoadingEmpleados = false;
+        }
+    }
+
+    private async Task Generar()
+    {
+        await form.ValidateAsync();
+        if (!form.IsValid) return;
+
+        _processing = true;
+        nominaGenerada = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/nomina/generar", dto);
+            if (response.IsSuccessStatusCode)
+            {
+                nominaGenerada = await response.Content.ReadFromJsonAsync<NominaResponseDto>();
+                Snackbar.Add("Nómina generada y calculada.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Hubo un error al generar la nómina. Verifica que no se haya generado ya en este periodo.", Severity.Warning);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error de conexión.", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+}

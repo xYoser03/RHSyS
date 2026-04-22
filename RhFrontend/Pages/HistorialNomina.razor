@@ -1,0 +1,123 @@
+@page "/nomina/historial"
+@using RhSys.Application.DTOs
+@attribute [Authorize]
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+
+<MudText Typo="Typo.h4" Class="mb-4">Historial de Nóminas</MudText>
+
+<MudPaper Class="pa-4 mb-6">
+    <MudGrid>
+        <MudItem xs="12" md="6">
+            @if (isLoadingEmpleados)
+            {
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+            }
+            else
+            {
+                <MudSelect T="Guid?" Label="Filtrar por Empleado" Variant="Variant.Outlined" ValueChanged="OnEmpleadoChanged" Clearable="true">
+                    @foreach (var emp in empleados)
+                    {
+                        <MudSelectItem T="Guid?" Value="@emp.Id">@emp.Nombre @emp.Apellido</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@if (empleadoSeleccionadoId.HasValue)
+{
+    <MudTable Items="@nominas" Dense="true" Hover="true" Loading="@isLoadingNominas">
+        <ToolBarContent>
+            <MudText Typo="Typo.h6">Pagos del Empleado</MudText>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>Periodo</MudTh>
+            <MudTh>Fecha de Cálculo</MudTh>
+            <MudTh>Salario Bruto</MudTh>
+            <MudTh>Deducciones</MudTh>
+            <MudTh>Salario Neto</MudTh>
+            <MudTh>Estado</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Periodo">
+                <MudChip Size="Size.Small" Color="Color.Dark" T="string">@context.Periodo</MudChip>
+            </MudTd>
+            <MudTd DataLabel="Fecha">@context.FechaGeneracion.ToShortDateString()</MudTd>
+            <MudTd DataLabel="Salario Bruto">@context.SalarioBruto.ToString("C")</MudTd>
+            <MudTd DataLabel="Deducciones">
+                <MudText Color="Color.Error">@context.Deducciones.ToString("C")</MudText>
+            </MudTd>
+            <MudTd DataLabel="Salario Neto">
+                <MudText Color="Color.Success" Style="font-weight: bold;">@context.SalarioNeto.ToString("C")</MudText>
+            </MudTd>
+            <MudTd DataLabel="Estado">
+                <MudChip Size="Size.Small" Color="Color.Success" T="string">Pagado</MudChip>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText>No hay nóminas registradas para este empleado.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+}
+else
+{
+    <MudAlert Severity="Severity.Info">Selecciona un empleado para ver su historial de pagos.</MudAlert>
+}
+
+@code {
+    private List<EmpleadoResponseDto> empleados = new();
+    private List<NominaResponseDto> nominas = new();
+    
+    private bool isLoadingEmpleados = true;
+    private bool isLoadingNominas = false;
+    private Guid? empleadoSeleccionadoId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<EmpleadoResponseDto>>("api/empleados");
+            if (result != null)
+            {
+                empleados = result;
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error al cargar empleados.", Severity.Error);
+        }
+        finally
+        {
+            isLoadingEmpleados = false;
+        }
+    }
+
+    private async Task OnEmpleadoChanged(Guid? value)
+    {
+        empleadoSeleccionadoId = value;
+        nominas.Clear();
+
+        if (empleadoSeleccionadoId.HasValue)
+        {
+            isLoadingNominas = true;
+            try
+            {
+                var result = await Http.GetFromJsonAsync<List<NominaResponseDto>>($"api/nomina/{empleadoSeleccionadoId.Value}");
+                if (result != null)
+                {
+                    nominas = result;
+                }
+            }
+            catch (Exception)
+            {
+                Snackbar.Add("Error al cargar el historial del empleado.", Severity.Error);
+            }
+            finally
+            {
+                isLoadingNominas = false;
+            }
+        }
+    }
+}

@@ -1,0 +1,103 @@
+@page "/login"
+@layout EmptyLayout
+@inject HttpClient Http
+@inject ILocalStorageService LocalStorage
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<div class="d-flex align-center justify-center" style="height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+    <MudPaper Elevation="25" Class="pa-8" Style="width: 400px; border-radius: 16px;">
+        <div class="d-flex flex-column align-center mb-6">
+            <MudIcon Icon="@Icons.Material.Filled.Login" Color="Color.Primary" Style="font-size: 3rem;" />
+            <MudText Typo="Typo.h4" Class="mt-2" Style="font-weight: 800;">Bienvenido</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Ingresa tus credenciales de RhSys</MudText>
+        </div>
+
+        <MudForm @ref="form" @bind-IsValid="@success">
+            <MudTextField @bind-Value="model.Email" T="string" Label="Correo Electrónico" Variant="Variant.Outlined" 
+                          Required="true" RequiredError="Correo es requerido"
+                          InputType="InputType.Email" Class="mb-4" />
+            
+            <MudTextField @bind-Value="model.Password" T="string" Label="Contraseña" Variant="Variant.Outlined" 
+                          InputType="@PasswordInput" 
+                          Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" 
+                          OnAdornmentClick="TogglePasswordVisibility" 
+                          Required="true" RequiredError="Contraseña es requerida" />
+            
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" 
+                       Size="Size.Large" Class="mt-6" Style="border-radius: 8px; height: 50px;"
+                       Disabled="@_processing" OnClick="HandleLogin">
+                @if (_processing)
+                {
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                    <MudText Class="ms-2">Iniciando sesión...</MudText>
+                }
+                else
+                {
+                    <MudText>Iniciar Sesión</MudText>
+                }
+            </MudButton>
+        </MudForm>
+
+        <div class="mt-4 d-flex justify-center">
+            <MudLink Typo="Typo.body2" Color="Color.Primary">¿Olvidaste tu contraseña?</MudLink>
+        </div>
+    </MudPaper>
+</div>
+
+@code {
+    LoginDto model = new();
+    bool success;
+    bool _processing = false;
+    MudForm form = default!;
+
+    // Lógica para mostrar/ocultar contraseña
+    bool isShow;
+    InputType PasswordInput = InputType.Password;
+    string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    void TogglePasswordVisibility()
+    {
+        if (isShow) { isShow = false; PasswordInputIcon = Icons.Material.Filled.VisibilityOff; PasswordInput = InputType.Password; }
+        else { isShow = true; PasswordInputIcon = Icons.Material.Filled.Visibility; PasswordInput = InputType.Text; }
+    }
+
+    async Task HandleLogin()
+    {
+        await form.ValidateAsync();
+        if (!form.IsValid) return;
+
+        _processing = true;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/auth/login", model);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<TokenResponseDto>();
+                if (result != null)
+                {
+                    await LocalStorage.SetItemAsync("authToken", result.AccessToken);
+                    await LocalStorage.SetItemAsync("refreshToken", result.RefreshToken);
+                    ((CustomAuthStateProvider)AuthStateProvider).NotifyUserAuthentication(result.AccessToken);
+                    Snackbar.Add("¡Bienvenido!", Severity.Success);
+                    Navigation.NavigateTo("/");
+                }
+            }
+            else
+            {
+                Snackbar.Add("Credenciales inválidas, intenta de nuevo.", Severity.Error);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error al conectar con el servidor.", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+}

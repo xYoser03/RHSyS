@@ -1,0 +1,11 @@
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\bin\Debug\net10.0\RhSys.Domain.deps.json
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\bin\Debug\net10.0\RhSys.Domain.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\bin\Debug\net10.0\RhSys.Domain.pdb
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.AssemblyInfoInputs.cache
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.AssemblyInfo.cs
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\refint\RhSys.Domain.dll
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\RhSys.Domain.pdb
+C:\Users\Xyoser\Desktop\RhSys\RhSys.Domain\obj\Debug\net10.0\ref\RhSys.Domain.dll

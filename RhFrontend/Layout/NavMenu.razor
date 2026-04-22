@@ -1,0 +1,17 @@
+﻿<MudNavMenu>
+    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Primary">Dashboard</MudNavLink>
+    
+    <MudNavGroup Title="Personal" Icon="@Icons.Material.Filled.People" Expanded="true">
+        <MudNavLink Href="empleados" Icon="@Icons.Material.Filled.List">Lista de Empleados</MudNavLink>
+        <MudNavLink Href="empleados/crear" Icon="@Icons.Material.Filled.PersonAdd">Nuevo Empleado</MudNavLink>
+    </MudNavGroup>
+
+    <MudNavGroup Title="Nómina" Icon="@Icons.Material.Filled.Payments" Expanded="false">
+        <MudNavLink Href="nomina/generar" Icon="@Icons.Material.Filled.ReceiptLong">Generar Nómina</MudNavLink>
+        <MudNavLink Href="nomina/historial" Icon="@Icons.Material.Filled.History">Historial de Pagos</MudNavLink>
+    </MudNavGroup>
+
+    <MudDivider Class="my-2" />
+    
+    <MudNavLink Href="configuracion" Icon="@Icons.Material.Filled.Settings">Configuración</MudNavLink>
+</MudNavMenu>
